@@ -13,6 +13,9 @@ def main() -> None:
     p_enfileirar = sub.add_parser("enfileirar", help="Coloca uma coleta na fila")
     p_enfileirar.add_argument("fonte", choices=sorted(COLETORES))
     sub.add_parser("perfil", help="Lê data/perfil.md e salva o embedding")
+    p_ranking = sub.add_parser("ranking", help="Mostra as vagas mais compatíveis")
+    p_ranking.add_argument("--busca", default="")
+
 
     args = parser.parse_args()
 
