@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 
 import httpx
@@ -8,7 +7,6 @@ import respx
 from radar.coletores import remotive
 
 FIXTURE = Path(__file__).parent / "fixtures" / "remotive.json"
-
 
 
 @respx.mock

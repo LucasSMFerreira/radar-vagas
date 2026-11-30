@@ -19,9 +19,7 @@ def com_chave(monkeypatch):
 @respx.mock
 def test_coletar_converte(com_chave):
     dados = json.loads(FIXTURE.read_text())
-    respx.get(url__startswith=adzuna.URL).mock(
-        return_value=httpx.Response(200, json=dados)
-    )
+    respx.get(url__startswith=adzuna.URL).mock(return_value=httpx.Response(200, json=dados))
 
     vagas = adzuna.coletar()
 

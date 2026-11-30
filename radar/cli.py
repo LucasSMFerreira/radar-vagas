@@ -16,7 +16,6 @@ def main() -> None:
     p_ranking = sub.add_parser("ranking", help="Mostra as vagas mais compatíveis")
     p_ranking.add_argument("--busca", default="")
 
-
     args = parser.parse_args()
 
     if args.comando == "coletar":
