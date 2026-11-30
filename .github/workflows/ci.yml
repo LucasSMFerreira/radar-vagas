@@ -8,6 +8,22 @@ on:
 jobs:
   testes:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: radar
+          POSTGRES_PASSWORD: radar
+          POSTGRES_DB: radar
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U radar"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://radar:radar@localhost:5432/radar
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -15,4 +31,14 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: pytest -v -m "not integracao"
+      - name: Ruff
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Schema do banco
+        run: |
+          for arquivo in sql/*.sql; do
+            psql "postgresql://radar:radar@localhost:5432/radar" -v ON_ERROR_STOP=1 -f "$arquivo"
+          done
+      - name: Testes
+        run: pytest -v --cov=radar --cov-report=term-missing

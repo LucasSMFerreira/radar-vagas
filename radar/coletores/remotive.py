@@ -1,9 +1,7 @@
 import httpx
-from bs4 import BeautifulSoup
 
 from radar.modelos import Vaga
 from radar.texto import limpar_html
-
 
 URL = "https://remotive.com/api/remote-jobs"
 CABECALHOS = {"User-Agent": "radar-vagas (projeto de estudo)"}
@@ -24,8 +22,6 @@ def converter(item: dict) -> Vaga:
 
 def coletar() -> list[Vaga]:
     """Busca as vagas de desenvolvimento do Remotive (uma chamada só)."""
-    resposta = httpx.get(
-        URL, params={"category": "software-dev"}, headers=CABECALHOS, timeout=30
-    )
+    resposta = httpx.get(URL, params={"category": "software-dev"}, headers=CABECALHOS, timeout=30)
     resposta.raise_for_status()
     return [converter(item) for item in resposta.json()["jobs"]]

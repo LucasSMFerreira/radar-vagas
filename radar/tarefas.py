@@ -3,9 +3,9 @@ from datetime import datetime
 from redis import Redis
 from rq import Queue
 
+from radar import banco, ia
 from radar.coletores import COLETORES
 from radar.config import REDIS_URL
-from radar import banco, ia 
 
 redis = Redis.from_url(REDIS_URL)
 fila_coleta = Queue("coleta", connection=redis)
@@ -23,6 +23,7 @@ def enviar_resumo() -> int:
     banco.marcar_enviadas([v["id"] for v in vagas])
     return len(vagas)
 
+
 def coletar_fonte(fonte: str) -> int:
     """Executada pelo worker: coleta uma fonte e salva no banco."""
     vagas = COLETORES[fonte]()
@@ -38,6 +39,7 @@ def pulso() -> str:
     agora = datetime.now().isoformat(timespec="seconds")
     print(f"pulso {agora}")
     return agora
+
 
 def gerar_embeddings_pendentes(lote: int = 16) -> int:
     """Gera embeddings para todas as vagas que ainda não têm."""

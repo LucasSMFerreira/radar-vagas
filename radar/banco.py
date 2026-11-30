@@ -1,8 +1,9 @@
 from sqlalchemy import create_engine, text
 
+from radar import ia
 from radar.config import DATABASE_URL
 from radar.modelos import Vaga
-from radar import ia 
+
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 SQL_INSERIR = text("""
@@ -26,7 +27,9 @@ def salvar_vagas(vagas: list[Vaga]) -> int:
 def vagas_sem_embedding(limite: int):
     with engine.connect() as conn:
         return conn.execute(
-            text("SELECT id, titulo, descricao FROM vagas WHERE embedding IS NULL ORDER BY id LIMIT :limite"),
+            text(
+                "SELECT id, titulo, descricao FROM vagas WHERE embedding IS NULL ORDER BY id LIMIT :limite"
+            ),
             {"limite": limite},
         ).all()
 
@@ -52,8 +55,7 @@ def salvar_perfil(texto_perfil: str, vetor: list[float]) -> None:
             {"texto": texto_perfil, "vetor": ia.para_vetor(vetor)},
         )
 
+
 def marcar_enviadas(ids: list[int]) -> None:
     with engine.begin() as conn:
-        conn.execute(
-            text("UPDATE vagas SET enviada_em = now() WHERE id = ANY(:ids)"), {"ids": ids}
-        )
+        conn.execute(text("UPDATE vagas SET enviada_em = now() WHERE id = ANY(:ids)"), {"ids": ids})

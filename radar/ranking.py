@@ -18,7 +18,7 @@ SQL_TOP = text("""
       AND (CAST(:busca AS TEXT) = ''
            OR v.titulo ILIKE '%' || CAST(:busca AS TEXT) || '%'
            OR v.descricao ILIKE '%' || CAST(:busca AS TEXT) || '%')
-      AND (NOT CAST(:so_novas AS BOOLEAN) OR v.enviada_em IS NULL)           
+      AND (NOT CAST(:so_novas AS BOOLEAN) OR v.enviada_em IS NULL)
     ORDER BY score DESC
     LIMIT :limite
 """)
@@ -34,8 +34,11 @@ def top_vagas(
     limite: int = 10, dias: int = 7, busca: str = "", so_novas: bool = False
 ) -> list[dict]:
     parametros = {
-        "limite": limite * 3, "dias": dias, "busca": busca,
-        "excluir": EXCLUIR, "so_novas": so_novas,
+        "limite": limite * 3,
+        "dias": dias,
+        "busca": busca,
+        "excluir": EXCLUIR,
+        "so_novas": so_novas,
     }
     with engine.connect() as conn:
         linhas = conn.execute(SQL_TOP, parametros).mappings().all()
