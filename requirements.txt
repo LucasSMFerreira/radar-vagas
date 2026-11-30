@@ -7,3 +7,6 @@ respx
 sqlalchemy
 psycopg[binary]
 rq>=2.6
+ruff
+pytest-cov
+pre-commit
