@@ -31,7 +31,9 @@ def formatar_vagas(vagas: list[dict], titulo: str) -> str:
     if not vagas:
         linhas.append("Nenhuma vaga nova por aqui.")
     for i, vaga in enumerate(vagas, start=1):
-        linhas.append(f'{i}. <a href="{html.escape(vaga["url"])}">{html.escape(vaga["titulo"])}</a>')
+        linhas.append(
+            f'{i}. <a href="{html.escape(vaga["url"])}">{html.escape(vaga["titulo"])}</a>'
+        )
         linhas.append(f"   {html.escape(vaga['empresa'])} · {vaga['fonte']} · {vaga['score']:.2f}")
     linhas += ["", "Fontes: Remotive e Jobs by Adzuna"]
     return "\n".join(linhas)

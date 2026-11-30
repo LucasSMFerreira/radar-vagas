@@ -23,6 +23,7 @@ def enviar_resumo() -> int:
     banco.marcar_enviadas([v["id"] for v in vagas])
     return len(vagas)
 
+
 def coletar_fonte(fonte: str) -> int:
     """Executada pelo worker: coleta uma fonte e salva no banco."""
     vagas = COLETORES[fonte]()

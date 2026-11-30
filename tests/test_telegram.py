@@ -3,7 +3,14 @@ import respx
 
 from radar import bot, telegram
 
-VAGA = {"id": 1, "titulo": "C++ & <Rust>", "empresa": "ACME", "url": "https://x", "fonte": "adzuna", "score": 0.71}
+VAGA = {
+    "id": 1,
+    "titulo": "C++ & <Rust>",
+    "empresa": "ACME",
+    "url": "https://x",
+    "fonte": "adzuna",
+    "score": 0.71,
+}
 
 
 def test_formatar_escapa_html():
