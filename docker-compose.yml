@@ -19,6 +19,15 @@ services:
     volumes:
       - dados_redis:/data
 
+  ollama:
+    image: ollama/ollama
+    profiles: ["ollama-local"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - modelos_ollama:/root/.ollama
+
 volumes:
   dados_pg:
   dados_redis:
+  modelos_ollama:
