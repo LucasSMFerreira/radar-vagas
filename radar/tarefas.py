@@ -10,7 +10,18 @@ from radar import banco, ia
 redis = Redis.from_url(REDIS_URL)
 fila_coleta = Queue("coleta", connection=redis)
 fila_ia = Queue("ia", connection=redis)
+fila_avisos = Queue("avisos", connection=redis)
 
+
+def enviar_resumo() -> int:
+    """Manda as melhores vagas inéditas e marca como enviadas."""
+    from radar import telegram
+    from radar.ranking import top_vagas
+
+    vagas = top_vagas(so_novas=True)
+    telegram.enviar_mensagem(telegram.formatar_vagas(vagas, "Radar de Vagas: suas 10 de hoje"))
+    banco.marcar_enviadas([v["id"] for v in vagas])
+    return len(vagas)
 
 def coletar_fonte(fonte: str) -> int:
     """Executada pelo worker: coleta uma fonte e salva no banco."""

@@ -51,3 +51,9 @@ def salvar_perfil(texto_perfil: str, vetor: list[float]) -> None:
             """),
             {"texto": texto_perfil, "vetor": ia.para_vetor(vetor)},
         )
+
+def marcar_enviadas(ids: list[int]) -> None:
+    with engine.begin() as conn:
+        conn.execute(
+            text("UPDATE vagas SET enviada_em = now() WHERE id = ANY(:ids)"), {"ids": ids}
+        )
