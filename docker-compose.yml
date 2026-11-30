@@ -12,5 +12,13 @@ services:
     volumes:
       - dados_pg:/var/lib/postgresql/data
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - dados_redis:/data
+
 volumes:
   dados_pg:
+  dados_redis:
