@@ -3,6 +3,10 @@ from radar.modelos import Vaga
 
 
 def test_coletar_fonte_salva_o_que_coletou(monkeypatch):
+    enfileiradas = []
+    monkeypatch.setattr(
+        tarefas.fila_ia, "enqueue", lambda funcao, **kwargs: enfileiradas.append(funcao)
+    )
     vaga = Vaga(
         fonte="teste", id_externo="1", titulo="Dev", empresa="X",
         url="https://x", descricao="d",
@@ -15,3 +19,4 @@ def test_coletar_fonte_salva_o_que_coletou(monkeypatch):
 
     assert tarefas.coletar_fonte("teste") == 1
     assert salvas == [vaga]
+    assert enfileiradas == [tarefas.gerar_embeddings_pendentes]

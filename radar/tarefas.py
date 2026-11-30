@@ -3,12 +3,13 @@ from datetime import datetime
 from redis import Redis
 from rq import Queue
 
-from radar import banco
 from radar.coletores import COLETORES
 from radar.config import REDIS_URL
+from radar import banco, ia 
 
 redis = Redis.from_url(REDIS_URL)
 fila_coleta = Queue("coleta", connection=redis)
+fila_ia = Queue("ia", connection=redis)
 
 
 def coletar_fonte(fonte: str) -> int:
@@ -16,6 +17,8 @@ def coletar_fonte(fonte: str) -> int:
     vagas = COLETORES[fonte]()
     novas = banco.salvar_vagas(vagas)
     print(f"[{fonte}] {len(vagas)} recebidas, {novas} novas")
+    if novas:
+        fila_ia.enqueue(gerar_embeddings_pendentes, job_timeout=3600)
     return novas
 
 
@@ -24,3 +27,14 @@ def pulso() -> str:
     agora = datetime.now().isoformat(timespec="seconds")
     print(f"pulso {agora}")
     return agora
+
+def gerar_embeddings_pendentes(lote: int = 16) -> int:
+    """Gera embeddings para todas as vagas que ainda não têm."""
+    total = 0
+    while vagas := banco.vagas_sem_embedding(lote):
+        textos = [ia.texto_da_vaga(v.titulo, v.descricao) for v in vagas]
+        vetores = ia.gerar_embeddings(textos)
+        banco.salvar_embeddings([(v.id, vetor) for v, vetor in zip(vagas, vetores, strict=True)])
+        total += len(vagas)
+    print(f"[ia] {total} embeddings gerados")
+    return total
