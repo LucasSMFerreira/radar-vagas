@@ -12,6 +12,7 @@ def main() -> None:
     p_coletar.add_argument("fonte", choices=sorted(COLETORES))
     p_enfileirar = sub.add_parser("enfileirar", help="Coloca uma coleta na fila")
     p_enfileirar.add_argument("fonte", choices=sorted(COLETORES))
+    sub.add_parser("perfil", help="Lê data/perfil.md e salva o embedding")
 
     args = parser.parse_args()
 
@@ -28,6 +29,16 @@ def main() -> None:
             tarefas.coletar_fonte, args.fonte, retry=Retry(max=3, interval=[60, 300, 900])
         )
         print(f"Tarefa {job.id} na fila")
+
+    if args.comando == "perfil":
+        from pathlib import Path
+
+        from radar import ia
+
+        texto_perfil = Path("data/perfil.md").read_text().strip()
+        vetor = ia.gerar_embeddings([ia.texto_do_perfil(texto_perfil)])[0]
+        banco.salvar_perfil(texto_perfil, vetor)
+        print("Perfil atualizado")
 
 
 if __name__ == "__main__":
