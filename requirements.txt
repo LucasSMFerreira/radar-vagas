@@ -6,3 +6,4 @@ beautifulsoup4
 respx
 sqlalchemy
 psycopg[binary]
+rq>=2.6

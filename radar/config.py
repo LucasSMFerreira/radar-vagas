@@ -11,3 +11,5 @@ DATABASE_URL = os.getenv(
 ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")
 ADZUNA_APP_KEY = os.getenv("ADZUNA_APP_KEY", "")
 PALAVRAS_CHAVE = os.getenv("PALAVRAS_CHAVE", "python java backend fastapi django")
+
+REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
