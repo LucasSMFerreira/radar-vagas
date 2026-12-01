@@ -2,7 +2,7 @@ import httpx
 import respx
 
 from radar import ia
-from radar.ranking import BONUS, bonus
+from radar.ranking import BONUS, bonus, titulo_relevante
 
 
 def test_bonus_palavra_inteira():
@@ -21,3 +21,15 @@ def test_gerar_embeddings():
         return_value=httpx.Response(200, json={"embeddings": [[0.1, 0.2]]})
     )
     assert ia.gerar_embeddings(["oi"]) == [[0.1, 0.2]]
+
+
+def test_titulo_relevante():
+    assert titulo_relevante("Desenvolvedor Python Júnior")
+    assert titulo_relevante("Estágio em Desenvolvimento Back-end")
+    assert titulo_relevante("Junior Backend Developer (Remote)")
+    assert titulo_relevante("Analista de Dados Jr")
+    assert not titulo_relevante("Desenvolvedor Java Pleno")
+    assert not titulo_relevante("Senior Python Engineer")
+    assert not titulo_relevante("Professor de Python")
+    assert not titulo_relevante("Vendedor Interno")
+    assert not titulo_relevante("Desenvolvedor JavaScript Sr")
