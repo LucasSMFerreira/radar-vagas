@@ -1,11 +1,12 @@
 from datetime import datetime
 
+import httpx
 from redis import Redis
 from rq import Queue
 
 from radar import banco, ia
 from radar.coletores import COLETORES
-from radar.config import REDIS_URL
+from radar.config import REDIS_URL, UPTIME_KUMA_PUSH_URL
 
 redis = Redis.from_url(REDIS_URL)
 fila_coleta = Queue("coleta", connection=redis)
@@ -28,10 +29,21 @@ def coletar_fonte(fonte: str) -> int:
     """Executada pelo worker: coleta uma fonte e salva no banco."""
     vagas = COLETORES[fonte]()
     novas = banco.salvar_vagas(vagas)
+    avisar_monitor()
     print(f"[{fonte}] {len(vagas)} recebidas, {novas} novas")
     if novas:
         fila_ia.enqueue(gerar_embeddings_pendentes, job_timeout=3600)
     return novas
+
+
+def avisar_monitor() -> None:
+    """Avisa o Uptime Kuma que a coleta rodou. Nunca derruba a tarefa."""
+    if not UPTIME_KUMA_PUSH_URL:
+        return
+    try:
+        httpx.get(UPTIME_KUMA_PUSH_URL, timeout=10)
+    except httpx.HTTPError as erro:
+        print(f"Monitor fora do ar: {erro}")
 
 
 def pulso() -> str:

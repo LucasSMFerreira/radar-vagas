@@ -4,6 +4,7 @@ from radar.modelos import Vaga
 
 def test_coletar_fonte_salva_o_que_coletou(monkeypatch):
     enfileiradas = []
+    monkeypatch.setattr(tarefas, "avisar_monitor", lambda: None)
     monkeypatch.setattr(
         tarefas.fila_ia, "enqueue", lambda funcao, **kwargs: enfileiradas.append(funcao)
     )
