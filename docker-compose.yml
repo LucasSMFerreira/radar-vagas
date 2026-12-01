@@ -1,8 +1,22 @@
 name: radar-vagas
 
+x-app: &app
+  build: .
+  image: radar-vagas:latest
+  profiles: ["prod"]
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    REDIS_URL: redis://redis:6379/0
+    OLLAMA_URL: http://ollama:11434
+    TZ: America/Sao_Paulo
+  restart: unless-stopped
+  depends_on: [db, redis]
+
 services:
   db:
     image: pgvector/pgvector:pg17
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -14,6 +28,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     ports:
       - "127.0.0.1:6379:6379"
     volumes:
@@ -22,12 +37,35 @@ services:
   ollama:
     image: ollama/ollama
     profiles: ["ollama-local"]
+    restart: unless-stopped
     ports:
       - "127.0.0.1:11434:11434"
     volumes:
       - modelos_ollama:/root/.ollama
 
+  worker:
+    <<: *app
+    command: rq worker coleta ia avisos --with-scheduler --url redis://redis:6379/0
+
+  agendador:
+    <<: *app
+    command: rq cron radar.cron_config --url redis://redis:6379/0
+
+  bot:
+    <<: *app
+    command: python -m radar.bot
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    profiles: ["prod"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - dados_kuma:/app/data
+
 volumes:
   dados_pg:
   dados_redis:
   modelos_ollama:
+  dados_kuma:
