@@ -1,0 +1,37 @@
+name: Deploy
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  testes:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: testes
+    runs-on: [self-hosted, radar-deploy]
+    defaults:
+      run:
+        working-directory: /home/lucasdev/deploy/radar-vagas
+    steps:
+      - name: Código da versão
+        run: |
+          git fetch --tags --force
+          git checkout --force ${{ github.ref_name }}
+      - name: Banco e Redis
+        run: |
+          docker compose up -d db redis
+          until docker compose exec -T db pg_isready -U radar; do sleep 2; done
+      - name: Schema do banco
+        run: |
+          for arquivo in sql/*.sql; do
+            docker compose exec -T db psql -U radar -d radar -v ON_ERROR_STOP=1 < "$arquivo"
+          done
+      - name: Sobe a versão nova
+        run: |
+          docker compose up -d --build
+          if docker compose ps --services | grep -qx ollama; then
+            docker compose exec -T ollama ollama pull nomic-embed-text
+          fi
+          docker image prune -f

@@ -1,0 +1,12 @@
+services:
+  worker:
+    networks: [default, assistente]
+  agendador:
+    networks: [default, assistente]
+  bot:
+    networks: [default, assistente]
+
+networks:
+  assistente:
+    external: true
+    name: assistente-estudos_default
